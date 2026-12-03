@@ -1,0 +1,133 @@
+
+.header {
+    background: #ffffff;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.header-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #2563eb;
+    font-size: 23px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.search-box {
+    flex: 1;
+    max-width: 550px;
+    display: flex;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-box button {
+    width: 48px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-action {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border: none;
+    background: none;
+    color: #333333;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.navbar {
+    background: #2563eb;
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 12px 20px;
+    display: flex;
+    gap: 35px;
+}
+
+.navbar-container a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.navbar-container a:hover {
+    color: #dbeafe;
+}
+
+@media (max-width: 700px) {
+    .header-container {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .search-box {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .header-actions {
+        gap: 12px;
+    }
+}
+
+
+.cart-button {
+    text-decoration: none;
+    position: relative;
+}
+
+.cart-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+}
+

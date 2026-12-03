@@ -1,0 +1,15 @@
+
+#root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#root > main,
+#root > .placeholder-page {
+    width: 100%;
+}
+
+.footer {
+    margin-top: auto;
+}

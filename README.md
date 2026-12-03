@@ -69,6 +69,7 @@ Hệ quản trị: Microsoft SQL Server
 - [x] Xây dựng Orders API
 - [x] Xây dựng OrderItems API
 - [x] Xây dựng Payments API
+- [x] Xây dựng Policies API
 - [ ] Xây dựng Website React
 - [ ] Xây dựng Admin Dashboard
 - [ ] Chatbot Messenger mô phỏng

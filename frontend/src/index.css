@@ -1,0 +1,33 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+a {
+    transition: 0.2s;
+}
+
+.placeholder-page {
+    max-width: 1200px;
+    min-height: 400px;
+    margin: auto;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.placeholder-page h2 {
+    margin-bottom: 15px;
+}
