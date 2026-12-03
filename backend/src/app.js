@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 const healthRoutes = require("./routes/healthRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
@@ -12,13 +13,22 @@ const orderItemRoutes = require("./routes/orderItemRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const authRoutes = require("./routes/authRoutes");
 const policyRoutes = require("./routes/policyRoutes");
+const chatbotRoutes = require("./routes/chatbotRoutes");
+const webhookRoutes = require("./routes/webhookRoutes");
 
 const { verifyToken, authorizeAdmin } = require("./middlewares/authMiddleware");
 
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(
+    express.json({
+        verify: (req, res, buf) => {
+            req.rawBody = buf;
+        }
+    })
+);
+app.use("/images", express.static(path.join(__dirname, "../public/images")));
 
 // API routes
 app.use("/api/health", healthRoutes);
@@ -32,6 +42,8 @@ app.use("/api/order-items", orderItemRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/auth", authRoutes);   
 app.use("/api/policies", policyRoutes);
+app.use("/api/chatbot", chatbotRoutes);
+app.use("/api/webhook", webhookRoutes);
 
 // 404 handler
 app.use((req, res) => {

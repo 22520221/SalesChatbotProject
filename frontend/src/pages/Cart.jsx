@@ -1,8 +1,10 @@
 
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ShoppingCart, Trash2, Minus, Plus } from "lucide-react";
 
 import { useCart } from "../contexts/CartContext";
+import { getProductById } from "../services/productService";
 
 import "./Cart.css";
 
@@ -11,10 +13,64 @@ function Cart() {
         cartItems,
         cartCount,
         cartTotal,
+        addToCart,
         updateQuantity,
         removeFromCart,
         clearCart
     } = useCart();
+
+    const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+    const processedQueryRef = useRef("");
+    const [importingFromLink, setImportingFromLink] = useState(false);
+
+    useEffect(() => {
+        const itemsParam = searchParams.get("items");
+        const psidParam = searchParams.get("psid");
+        const querySignature = `${itemsParam || ""}|${psidParam || ""}`;
+
+        if (!itemsParam || processedQueryRef.current === querySignature) {
+            return;
+        }
+        processedQueryRef.current = querySignature;
+
+        if (psidParam) {
+            localStorage.setItem("saleschatbot_messenger_psid", psidParam);
+        }
+
+        const pairs = itemsParam
+            .split(",")
+            .map((entry) => {
+                const [idStr, qtyStr] = entry.split(":");
+                return {
+                    productId: Number(idStr),
+                    quantity: Math.max(1, Math.floor(Number(qtyStr) || 1))
+                };
+            })
+            .filter((item) => Number.isInteger(item.productId) && item.productId > 0);
+
+        if (pairs.length === 0) {
+            navigate("/cart", { replace: true });
+            return;
+        }
+
+        setImportingFromLink(true);
+        Promise.all(
+            pairs.map(async ({ productId, quantity }) => {
+                try {
+                    const product = await getProductById(productId);
+                    if (product && product.IsActive && product.StockQuantity > 0) {
+                        addToCart(product, quantity);
+                    }
+                } catch (err) {
+                    console.error(`Không thể thêm sản phẩm ${productId} từ link:`, err);
+                }
+            })
+        ).finally(() => {
+            setImportingFromLink(false);
+            navigate("/cart", { replace: true });
+        });
+    }, [searchParams, addToCart, navigate]);
 
     const formatPrice = (price) => {
         return new Intl.NumberFormat("vi-VN", {
@@ -22,6 +78,18 @@ function Cart() {
             currency: "VND"
         }).format(price);
     };
+
+    if (importingFromLink) {
+        return (
+            <main className="cart-page">
+                <div className="empty-cart">
+                    <ShoppingCart size={65} />
+                    <h2>Đang thêm sản phẩm vào giỏ hàng...</h2>
+                    <p>Vui lòng chờ trong giây lát.</p>
+                </div>
+            </main>
+        );
+    }
 
     if (cartItems.length === 0) {
         return (
