@@ -8,10 +8,10 @@ function Footer() {
             <div className="footer-container">
 
                 <div className="footer-column">
-                    <h3>SalesChatbot</h3>
+                    <h3>Calm&amp;Focus</h3>
                     <p>
-                        Website mua sắm trực tuyến với nhiều sản phẩm
-                        công nghệ chất lượng và giá cả hợp lý.
+                        Cửa hàng trực tuyến chuyên các sản phẩm hỗ trợ tập trung,
+                        sắp xếp công việc và đồng hành cùng người có ADHD mỗi ngày.
                     </p>
                 </div>
 
@@ -32,15 +32,15 @@ function Footer() {
                 <div className="footer-column">
                     <h3>Thông tin liên hệ</h3>
                     <p><Phone size={16} /> 0123 456 789</p>
-                    <p><Mail size={16} /> support@saleschatbot.com</p>
+                    <p><Mail size={16} /> support@calmandfocus.com</p>
                     <p><MapPin size={16} /> Việt Nam</p>
-                    <p>SalesChatbot</p>
+                    <p>Calm&amp;Focus</p>
                 </div>
 
             </div>
 
             <div className="footer-bottom">
-                © 2026 SalesChatbot. All rights reserved.
+                © 2026 Calm&amp;Focus. All rights reserved.
             </div>
         </footer>
     );

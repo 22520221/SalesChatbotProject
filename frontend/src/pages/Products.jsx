@@ -69,7 +69,7 @@ function Products() {
         <main className="products-page">
             <div className="products-heading">
                 <h1>Danh sách sản phẩm</h1>
-                <p>Khám phá các sản phẩm công nghệ tại SalesChatbot</p>
+                <p>Khám phá các sản phẩm hỗ trợ tập trung và ADHD tại Calm&amp;Focus</p>
             </div>
 
             <section className="products-toolbar">
