@@ -39,6 +39,14 @@ app.get("/", (req, res) => {
     });
 });
 
+app.get("/privacy-policy", (req, res) => {
+    res.sendFile(path.join(__dirname, "../public/privacy-policy.html"));
+});
+
+app.get("/data-deletion", (req, res) => {
+    res.sendFile(path.join(__dirname, "../public/data-deletion.html"));
+});
+
 // API routes
 app.use("/api/health", healthRoutes);
 app.use("/api/categories", categoryRoutes);
