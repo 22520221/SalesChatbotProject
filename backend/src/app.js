@@ -13,6 +13,8 @@ const orderItemRoutes = require("./routes/orderItemRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const authRoutes = require("./routes/authRoutes");
 const policyRoutes = require("./routes/policyRoutes");
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const conversationRoutes = require('./routes/conversationRoutes');
 const chatbotRoutes = require("./routes/chatbotRoutes");
 const webhookRoutes = require("./routes/webhookRoutes");
 
@@ -34,14 +36,16 @@ app.use("/images", express.static(path.join(__dirname, "../public/images")));
 app.use("/api/health", healthRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
-app.use("/api/customers", customerRoutes);
 app.use("/api/customers", customerAuthRoutes);
+app.use("/api/customers", customerRoutes);
 app.use("/api/addresses", addressRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/order-items", orderItemRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/auth", authRoutes);   
 app.use("/api/policies", policyRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/conversations', conversationRoutes);
 app.use("/api/chatbot", chatbotRoutes);
 app.use("/api/webhook", webhookRoutes);
 
