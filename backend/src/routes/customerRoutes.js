@@ -1,10 +1,17 @@
-
 const express = require("express");
 const router = express.Router();
 
 const customerController = require("../controllers/customerController");
 
-// GET: Lấy danh sách khách hàng, hỗ trợ tìm kiếm
+const {
+    verifyToken,
+    authorizeAdmin
+} = require("../middlewares/authMiddleware");
+
+// Chỉ quản trị viên được quản lý khách hàng
+router.use(verifyToken, authorizeAdmin);
+
+// GET: Lấy danh sách khách hàng
 router.get("/", customerController.getAllCustomers);
 
 // GET: Tìm khách hàng theo MessengerPSID
@@ -13,7 +20,7 @@ router.get(
     customerController.getCustomerByMessengerPSID
 );
 
-// GET: Lấy chi tiết khách hàng theo ID
+// GET: Lấy chi tiết khách hàng
 router.get("/:id", customerController.getCustomerById);
 
 // POST: Thêm khách hàng
