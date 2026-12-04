@@ -32,6 +32,13 @@ app.use(
 );
 app.use("/images", express.static(path.join(__dirname, "../public/images")));
 
+app.get("/", (req, res) => {
+    res.json({
+        success: true,
+        message: "SalesChatbotProject API is running!"
+    });
+});
+
 // API routes
 app.use("/api/health", healthRoutes);
 app.use("/api/categories", categoryRoutes);
