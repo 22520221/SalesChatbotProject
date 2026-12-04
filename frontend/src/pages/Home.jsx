@@ -162,7 +162,14 @@ function Home() {
                                 key={product.ProductID}
                             >
                                 <div className="product-image">
-                                    <ShoppingBag size={55} />
+                                    {product.ImageURL ? (
+                                        <img
+                                            src={product.ImageURL}
+                                            alt={product.ProductName}
+                                        />
+                                    ) : (
+                                        <ShoppingBag size={55} />
+                                    )}
                                 </div>
 
                                 <div className="product-info">
