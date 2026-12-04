@@ -1,5 +1,27 @@
-
 const policyService = require("../services/policyService");
+
+// GET public active policies
+const getPublicPolicies = async (req, res) => {
+    try {
+        const policies = await policyService.getAllPolicies({
+            isActive: true
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Lấy danh sách chính sách công khai thành công!",
+            data: policies
+        });
+
+    } catch (error) {
+        console.error("Get public policies error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Lỗi máy chủ khi lấy danh sách chính sách!"
+        });
+    }
+};
 
 // GET all policies
 const getAllPolicies = async (req, res) => {
@@ -246,6 +268,7 @@ const deletePolicy = async (req, res) => {
 };
 
 module.exports = {
+    getPublicPolicies,
     getAllPolicies,
     getPolicyById,
     createPolicy,
