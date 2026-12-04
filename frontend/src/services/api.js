@@ -6,7 +6,7 @@ const DEFAULT_API_URL = import.meta.env.PROD
     : "http://localhost:3000/api";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || DEFAULT_API_URL,
+    baseURL: import.meta.env.VITE_BACKEND_URL || DEFAULT_API_URL,
     headers: {
         "Content-Type": "application/json"
     }
