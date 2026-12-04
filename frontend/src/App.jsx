@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 
 import Profile from "./pages/Profile";
+import Addresses from "./pages/Addresses";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import Home from "./pages/Home";
@@ -54,6 +55,14 @@ function StorefrontLayout() {
                     element={
                         <ProtectedRoute>
                             <Profile />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/profile/addresses"
+                    element={
+                        <ProtectedRoute>
+                            <Addresses />
                         </ProtectedRoute>
                     }
                 />

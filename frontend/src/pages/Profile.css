@@ -287,3 +287,76 @@
         font-size: 16px;
     }
 }
+
+/* ==============================
+   PROFILE ADDRESS LINK
+============================== */
+
+.profile-address-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.profile-address-link:hover {
+    border-color: #2563eb;
+    background: #f8faff;
+}
+
+.profile-address-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.profile-address-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-address-content h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.profile-address-content p {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.profile-address-arrow {
+    flex-shrink: 0;
+    color: #94a3b8;
+}
+
+.profile-address-link:hover .profile-address-arrow {
+    color: #2563eb;
+}
+
+@media (max-width: 640px) {
+    .profile-address-link {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .profile-address-content p {
+        font-size: 12px;
+    }
+}

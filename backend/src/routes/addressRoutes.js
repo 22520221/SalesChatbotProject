@@ -1,14 +1,24 @@
-
 const express = require("express");
 const router = express.Router();
 
 const addressController = require("../controllers/addressController");
 
+const {
+    verifyToken,
+    authorizeAdmin
+} = require("../middlewares/authMiddleware");
+
+// Chỉ Admin được sử dụng các API bên dưới
+router.use(verifyToken, authorizeAdmin);
+
 // GET /api/addresses
 router.get("/", addressController.getAllAddresses);
 
 // GET /api/addresses/customer/:customerId
-router.get("/customer/:customerId", addressController.getAddressesByCustomerId);
+router.get(
+    "/customer/:customerId",
+    addressController.getAddressesByCustomerId
+);
 
 // GET /api/addresses/:id
 router.get("/:id", addressController.getAddressById);
