@@ -130,6 +130,12 @@ const createOrderItem = async (req, res) => {
         });
     } catch (error) {
         console.error("createOrderItem error:", error);
+        if (error.message === "ORDER_STOCK_DEDUCTED") {
+            return res.status(409).json({
+                success: false,
+                message: "Đơn hàng đã trừ tồn kho, không thể thay đổi sản phẩm!"
+            });
+        }
 
         if (error.message === "ORDER_NOT_FOUND") {
             return res.status(404).json({
@@ -221,6 +227,12 @@ const updateOrderItem = async (req, res) => {
         });
     } catch (error) {
         console.error("updateOrderItem error:", error);
+        if (error.message === "ORDER_STOCK_DEDUCTED") {
+            return res.status(409).json({
+                success: false,
+                message: "Đơn hàng đã trừ tồn kho, không thể thay đổi sản phẩm!"
+            });
+        }
 
         if (error.message === "ORDER_ITEM_NOT_FOUND") {
             return res.status(404).json({
@@ -278,6 +290,12 @@ const deleteOrderItem = async (req, res) => {
         });
     } catch (error) {
         console.error("deleteOrderItem error:", error);
+        if (error.message === "ORDER_STOCK_DEDUCTED") {
+            return res.status(409).json({
+                success: false,
+                message: "Đơn hàng đã trừ tồn kho, không thể thay đổi sản phẩm!"
+            });
+        }
 
         if (error.message === "ORDER_ITEM_NOT_FOUND") {
             return res.status(404).json({

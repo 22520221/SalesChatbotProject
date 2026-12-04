@@ -98,8 +98,8 @@ const createOrderItem = async (data) => {
         const orderResult = await new sql.Request(transaction)
             .input("OrderID", sql.Int, data.OrderID)
             .query(`
-                SELECT OrderID, OrderStatus
-                FROM dbo.Orders
+                SELECT OrderID, OrderStatus, StockDeducted
+                FROM dbo.Orders WITH (UPDLOCK, HOLDLOCK)
                 WHERE OrderID = @OrderID
             `);
 
@@ -110,6 +110,10 @@ const createOrderItem = async (data) => {
         // Chỉ cho phép thêm sản phẩm khi đơn hàng đang chờ xử lý
         if (orderResult.recordset[0].OrderStatus !== "PENDING") {
             throw new Error("ORDER_NOT_PENDING");
+        }
+
+        if (orderResult.recordset[0].StockDeducted) {
+            throw new Error("ORDER_STOCK_DEDUCTED");
         }
 
         // Lấy thông tin sản phẩm từ database
@@ -191,7 +195,7 @@ const updateOrderItem = async (id, data) => {
         const itemResult = await new sql.Request(transaction)
             .input("OrderItemID", sql.Int, id)
             .query(`
-                SELECT OrderItemID, OrderID, ProductID
+                SELECT OrderItemID, OrderID, ProductID, Quantity
                 FROM dbo.OrderItems
                 WHERE OrderItemID = @OrderItemID
             `);
@@ -206,13 +210,16 @@ const updateOrderItem = async (id, data) => {
         const orderResult = await new sql.Request(transaction)
             .input("OrderID", sql.Int, item.OrderID)
             .query(`
-                SELECT OrderStatus
-                FROM dbo.Orders
+                SELECT OrderStatus, StockDeducted
+                FROM dbo.Orders WITH (UPDLOCK, HOLDLOCK)
                 WHERE OrderID = @OrderID
             `);
 
         if (orderResult.recordset[0].OrderStatus !== "PENDING") {
             throw new Error("ORDER_NOT_PENDING");
+        }
+        if (orderResult.recordset[0].StockDeducted) {
+            throw new Error("ORDER_STOCK_DEDUCTED");
         }
 
         const productId = data.ProductID ?? item.ProductID;
@@ -305,13 +312,16 @@ const deleteOrderItem = async (id) => {
         const orderResult = await new sql.Request(transaction)
             .input("OrderID", sql.Int, item.OrderID)
             .query(`
-                SELECT OrderStatus
-                FROM dbo.Orders
+                SELECT OrderStatus, StockDeducted
+                FROM dbo.Orders WITH (UPDLOCK, HOLDLOCK)
                 WHERE OrderID = @OrderID
             `);
 
         if (orderResult.recordset[0].OrderStatus !== "PENDING") {
             throw new Error("ORDER_NOT_PENDING");
+        }
+        if (orderResult.recordset[0].StockDeducted) {
+            throw new Error("ORDER_STOCK_DEDUCTED");
         }
 
         // Xóa sản phẩm khỏi đơn hàng
