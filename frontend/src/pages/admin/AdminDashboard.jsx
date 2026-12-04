@@ -1,5 +1,37 @@
 import React, { useEffect, useState } from "react";
+import {
+    Wallet,
+    ShoppingCart,
+    Users,
+    Package,
+    RefreshCw
+} from "lucide-react";
+
+import { Link } from "react-router-dom";
 import adminApi from "../../services/adminApi";
+
+const orderStatuses = {
+    PENDING: "Chờ xác nhận",
+    CONFIRMED: "Đã xác nhận",
+    SHIPPING: "Đang giao hàng",
+    COMPLETED: "Hoàn thành",
+    CANCELLED: "Đã hủy"
+};
+
+const paymentStatuses = {
+    UNPAID: "Chưa thanh toán",
+    PAID: "Đã thanh toán",
+    FAILED: "Thanh toán thất bại",
+    REFUNDED: "Đã hoàn tiền"
+};
+
+const statusColors = {
+    PENDING: "#d97706",
+    CONFIRMED: "#2563eb",
+    SHIPPING: "#7c3aed",
+    COMPLETED: "#16a34a",
+    CANCELLED: "#dc2626"
+};
 
 export default function AdminDashboard() {
     const [stats, setStats] = useState({
@@ -7,147 +39,283 @@ export default function AdminDashboard() {
         totalRevenue: 0,
         totalCustomers: 0,
         totalProducts: 0,
-        recentOrders: [],
+        ordersByStatus: {},
+        recentOrders: []
     });
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                setLoading(true);
-                setError("");
+    const fetchStats = async () => {
+        try {
+            setLoading(true);
+            setError("");
 
-                const res = await adminApi.get("/dashboard/stats");
+            const res = await adminApi.get("/dashboard/stats");
 
-                if (res.data.success) {
-                    setStats(res.data.data);
-                } else {
-                    setError("Không thể tải dữ liệu thống kê!");
-                }
-            } catch (err) {
-                console.error("Lỗi tải thống kê:", err);
-
-                setError(
-                    err.response?.data?.message ||
-                    "Không thể kết nối đến máy chủ!"
-                );
-            } finally {
-                setLoading(false);
+            if (res.data.success) {
+                setStats(res.data.data);
+            } else {
+                setError("Không thể tải dữ liệu thống kê!");
             }
-        };
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Không thể kết nối đến máy chủ!"
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
 
+    useEffect(() => {
         fetchStats();
     }, []);
 
-    if (loading) {
-        return <p>Đang tải dữ liệu thống kê...</p>;
-    }
+    const formatMoney = (amount) => {
+        return Number(amount || 0)
+            .toLocaleString("vi-VN") + " đ";
+    };
 
-    if (error) {
-        return <p style={{ color: "#dc2626" }}>{error}</p>;
-    }
+    const formatDate = (date) => {
+        return date
+            ? new Date(date).toLocaleString("vi-VN")
+            : "—";
+    };
+
+    const statCards = [
+        {
+            title: "Tổng doanh thu",
+            value: formatMoney(stats.totalRevenue),
+            icon: Wallet,
+            color: "#2563eb"
+        },
+        {
+            title: "Tổng đơn hàng",
+            value: stats.totalOrders,
+            icon: ShoppingCart,
+            color: "#10b981"
+        },
+        {
+            title: "Khách hàng",
+            value: stats.totalCustomers,
+            icon: Users,
+            color: "#f59e0b"
+        },
+        {
+            title: "Sản phẩm",
+            value: stats.totalProducts,
+            icon: Package,
+            color: "#8b5cf6"
+        }
+    ];
 
     return (
         <div>
             <div className="admin-header">
-                <h2>Dashboard Thống Kê</h2>
+                <h2>Tổng quan hệ thống</h2>
+
+                <button
+                    className="btn btn-secondary"
+                    onClick={fetchStats}
+                    disabled={loading}
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px"
+                    }}
+                >
+                    <RefreshCw size={16} />
+                    Làm mới
+                </button>
             </div>
 
-            <div className="stats-grid">
-
-                <div className="stat-box">
-                    <h4>Tổng doanh thu</h4>
-                    <p>
-                        {Number(stats.totalRevenue).toLocaleString("vi-VN")} đ
-                    </p>
+            {loading ? (
+                <div className="admin-card">
+                    Đang tải dữ liệu thống kê...
                 </div>
-
+            ) : error ? (
                 <div
-                    className="stat-box"
-                    style={{ borderLeftColor: "#10b981" }}
+                    className="admin-card"
+                    style={{ color: "#dc2626" }}
                 >
-                    <h4>Tổng đơn hàng</h4>
-                    <p>{stats.totalOrders}</p>
+                    {error}
                 </div>
+            ) : (
+                <>
+                    {/* Các thẻ thống kê */}
+                    <div
+                        className="stats-grid"
+                        style={{ marginBottom: "24px" }}
+                    >
+                        {statCards.map((item) => {
+                            const Icon = item.icon;
 
-                <div
-                    className="stat-box"
-                    style={{ borderLeftColor: "#f59e0b" }}
-                >
-                    <h4>Khách hàng</h4>
-                    <p>{stats.totalCustomers}</p>
-                </div>
+                            return (
+                                <div
+                                    key={item.title}
+                                    className="stat-box"
+                                    style={{
+                                        borderLeftColor: item.color
+                                    }}
+                                >
+                                    <div
+                                        style={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center"
+                                        }}
+                                    >
+                                        <h4>{item.title}</h4>
 
-                <div
-                    className="stat-box"
-                    style={{ borderLeftColor: "#8b5cf6" }}
-                >
-                    <h4>Sản phẩm</h4>
-                    <p>{stats.totalProducts}</p>
-                </div>
+                                        <Icon
+                                            size={24}
+                                            color={item.color}
+                                        />
+                                    </div>
 
-            </div>
+                                    <p>{item.value}</p>
+                                </div>
+                            );
+                        })}
+                    </div>
 
-            <div className="admin-card">
-                <h3>Đơn hàng mới nhất</h3>
+                    {/* Thống kê trạng thái đơn hàng */}
+                    <div className="admin-card">
+                        <h3>Đơn hàng theo trạng thái</h3>
 
-                <table className="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Mã ĐH</th>
-                            <th>Khách hàng (ID)</th>
-                            <th>Tổng tiền</th>
-                            <th>Trạng thái</th>
-                            <th>Thanh toán</th>
-                            <th>Ngày tạo</th>
-                        </tr>
-                    </thead>
+                        {Object.entries(orderStatuses).map(
+                            ([status, label]) => {
+                                const count =
+                                    stats.ordersByStatus?.[status] || 0;
 
-                    <tbody>
-                        {stats.recentOrders.length === 0 ? (
-                            <tr>
-                                <td colSpan="6">
-                                    Chưa có đơn hàng nào.
-                                </td>
-                            </tr>
-                        ) : (
-                            stats.recentOrders.map((o) => (
-                                <tr key={o.OrderID}>
+                                const percent = stats.totalOrders > 0
+                                    ? (count / stats.totalOrders) * 100
+                                    : 0;
 
-                                    <td>{o.OrderCode}</td>
+                                return (
+                                    <div
+                                        key={status}
+                                        style={{ margin: "18px 0" }}
+                                    >
+                                        <div
+                                            style={{
+                                                display: "flex",
+                                                justifyContent: "space-between",
+                                                marginBottom: "6px"
+                                            }}
+                                        >
+                                            <span>{label}</span>
 
-                                    <td>{o.CustomerID}</td>
+                                            <strong>
+                                                {count} đơn
+                                                ({percent.toFixed(1)}%)
+                                            </strong>
+                                        </div>
 
-                                    <td>
-                                        {Number(o.TotalAmount)
-                                            .toLocaleString("vi-VN")} đ
-                                    </td>
-
-                                    <td>
-                                        <span className="badge">
-                                            {o.OrderStatus}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <span className="badge">
-                                            {o.PaymentStatus}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        {new Date(o.OrderDate)
-                                            .toLocaleString("vi-VN")}
-                                    </td>
-
-                                </tr>
-                            ))
+                                        <div
+                                            style={{
+                                                height: "12px",
+                                                background: "#e2e8f0",
+                                                borderRadius: "6px",
+                                                overflow: "hidden"
+                                            }}
+                                        >
+                                            <div
+                                                style={{
+                                                    width: `${percent}%`,
+                                                    height: "100%",
+                                                    background: statusColors[status],
+                                                    borderRadius: "6px"
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                );
+                            }
                         )}
-                    </tbody>
-                </table>
-            </div>
+                    </div>
+
+                    {/* Đơn hàng gần đây */}
+                    <div className="admin-card">
+                        <div className="admin-header">
+                            <h3>Đơn hàng gần đây</h3>
+
+                            <Link
+                                to="/admin/orders"
+                                className="btn btn-primary"
+                                style={{ textDecoration: "none" }}
+                            >
+                                Xem tất cả
+                            </Link>
+                        </div>
+
+                        <table className="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn hàng</th>
+                                    <th>Khách hàng</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thanh toán</th>
+                                    <th>Ngày đặt</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {stats.recentOrders.length === 0 ? (
+                                    <tr>
+                                        <td
+                                            colSpan={6}
+                                            style={{ textAlign: "center" }}
+                                        >
+                                            Chưa có đơn hàng nào.
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    stats.recentOrders.map((o) => (
+                                        <tr key={o.OrderID}>
+                                            <td>
+                                                <strong>{o.OrderCode}</strong>
+                                            </td>
+
+                                            <td>
+                                                {o.CustomerName ||
+                                                    o.RecipientName}
+                                            </td>
+
+                                            <td>
+                                                {formatMoney(o.TotalAmount)}
+                                            </td>
+
+                                            <td>
+                                                <span
+                                                    style={{
+                                                        color: statusColors[o.OrderStatus],
+                                                        fontWeight: 600
+                                                    }}
+                                                >
+                                                    {orderStatuses[o.OrderStatus] ||
+                                                        o.OrderStatus}
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                {paymentStatuses[o.PaymentStatus] ||
+                                                    o.PaymentStatus}
+                                            </td>
+
+                                            <td>
+                                                {formatDate(o.OrderDate)}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
+            )}
         </div>
     );
 }

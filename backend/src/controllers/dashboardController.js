@@ -31,19 +31,46 @@ const getDashboardStats = async (req, res) => {
             FROM dbo.Products
         `);
 
+        // Thống kê đơn hàng theo trạng thái
+        const statusResult = await pool.request().query(`
+            SELECT
+                OrderStatus,
+                COUNT(*) AS Total
+            FROM dbo.Orders
+            GROUP BY OrderStatus
+        `);
+
+        // Khởi tạo đầy đủ các trạng thái
+        const ordersByStatus = {
+            PENDING: 0,
+            CONFIRMED: 0,
+            SHIPPING: 0,
+            COMPLETED: 0,
+            CANCELLED: 0
+        };
+
+        statusResult.recordset.forEach((item) => {
+            if (Object.hasOwn(ordersByStatus, item.OrderStatus)) {
+                ordersByStatus[item.OrderStatus] = item.Total;
+            }
+        });
+
         // Lấy 5 đơn hàng mới nhất
         const recentOrdersResult = await pool.request().query(`
             SELECT TOP 5
-                OrderID,
-                OrderCode,
-                CustomerID,
-                RecipientName,
-                TotalAmount,
-                OrderStatus,
-                PaymentStatus,
-                OrderDate
-            FROM dbo.Orders
-            ORDER BY OrderDate DESC, OrderID DESC
+                o.OrderID,
+                o.OrderCode,
+                o.CustomerID,
+                c.FullName AS CustomerName,
+                o.RecipientName,
+                o.TotalAmount,
+                o.OrderStatus,
+                o.PaymentStatus,
+                o.OrderDate
+            FROM dbo.Orders o
+            LEFT JOIN dbo.Customers c
+                ON o.CustomerID = c.CustomerID
+            ORDER BY o.OrderDate DESC, o.OrderID DESC
         `);
 
         return res.status(200).json({
@@ -54,6 +81,7 @@ const getDashboardStats = async (req, res) => {
                 totalRevenue: revenueResult.recordset[0].revenue,
                 totalCustomers: customerResult.recordset[0].total,
                 totalProducts: productResult.recordset[0].total,
+                ordersByStatus,
                 recentOrders: recentOrdersResult.recordset
             }
         });
