@@ -3,10 +3,15 @@ import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
+import Profile from "./pages/Profile";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 import Home from "./pages/Home";
 import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
 
 // Import các trang Admin (Mục 6.2)
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -18,7 +23,7 @@ import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminOrders from "./pages/admin/AdminOrders";
 import AdminPayments from "./pages/admin/AdminPayments";
 import AdminPolicies from "./pages/admin/AdminPolicies";
-import AdminConversations from "./pages/admin/AdminConversations";
+import AdminConversations from "./pages/admin/AdminConversation";
 
 import "./App.css";
 
@@ -42,7 +47,16 @@ function StorefrontLayout() {
                 <Route path="/products/:id" element={<ProductDetail />} />
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/policies" element={<Placeholder title="Chính sách cửa hàng" />} />
-                <Route path="/login" element={<Placeholder title="Đăng nhập" />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route
+                    path="/profile"
+                    element={
+                        <ProtectedRoute>
+                            <Profile />
+                        </ProtectedRoute>
+                    }
+                />
                 <Route path="*" element={<Placeholder title="Không tìm thấy trang" />} />
             </Routes>
             <Footer />

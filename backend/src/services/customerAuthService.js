@@ -137,8 +137,74 @@ const getCustomerById = async (customerId) => {
     return result.recordset[0] || null;
 };
 
+// Cập nhật thông tin cá nhân khách hàng
+const updateCustomerProfile = async (
+    customerId,
+    fullName,
+    email,
+    phone
+) => {
+    const pool = await connectDB();
+
+    // Kiểm tra Email có thuộc khách hàng khác không
+    const existingEmail = await pool.request()
+        .input("CustomerID", sql.Int, customerId)
+        .input("Email", sql.NVarChar(150), email)
+        .query(`
+            SELECT CustomerID
+            FROM dbo.Customers
+            WHERE Email = @Email
+                AND CustomerID <> @CustomerID
+        `);
+
+    if (existingEmail.recordset.length > 0) {
+        throw new Error("EMAIL_ALREADY_EXISTS");
+    }
+
+    // Kiểm tra số điện thoại có thuộc khách hàng khác không
+    if (phone) {
+        const existingPhone = await pool.request()
+            .input("CustomerID", sql.Int, customerId)
+            .input("Phone", sql.NVarChar(20), phone)
+            .query(`
+                SELECT CustomerID
+                FROM dbo.Customers
+                WHERE Phone = @Phone
+                    AND CustomerID <> @CustomerID
+            `);
+
+        if (existingPhone.recordset.length > 0) {
+            throw new Error("PHONE_ALREADY_EXISTS");
+        }
+    }
+
+    // Cập nhật thông tin khách hàng
+    const result = await pool.request()
+        .input("CustomerID", sql.Int, customerId)
+        .input("FullName", sql.NVarChar(150), fullName)
+        .input("Email", sql.NVarChar(150), email)
+        .input("Phone", sql.NVarChar(20), phone || null)
+        .query(`
+            UPDATE dbo.Customers
+            SET
+                FullName = @FullName,
+                Email = @Email,
+                Phone = @Phone
+            OUTPUT
+                INSERTED.CustomerID,
+                INSERTED.FullName,
+                INSERTED.Email,
+                INSERTED.Phone,
+                INSERTED.CreatedAt
+            WHERE CustomerID = @CustomerID
+        `);
+
+    return result.recordset[0] || null;
+};
+
 module.exports = {
     register,
     login,
-    getCustomerById
+    getCustomerById,
+    updateCustomerProfile
 };

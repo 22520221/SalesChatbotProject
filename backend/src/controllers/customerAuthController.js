@@ -160,7 +160,154 @@ const login = async (req, res) => {
     }
 };
 
+// GET: Lấy thông tin khách hàng đang đăng nhập
+const getMe = async (req, res) => {
+    try {
+        const customerId = req.customer.customerId;
+
+        const customer = await customerAuthService.getCustomerById(
+            customerId
+        );
+
+        if (!customer) {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy khách hàng!"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Lấy thông tin khách hàng thành công!",
+            data: customer
+        });
+
+    } catch (error) {
+        console.error("Get customer profile error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Lỗi máy chủ khi lấy thông tin khách hàng!"
+        });
+    }
+};
+
+// Cập nhật thông tin cá nhân khách hàng
+const updateMe = async (req, res) => {
+    try {
+        // Lấy CustomerID từ JWT
+        const customerId = req.customer.customerId;
+
+        const { fullName, email, phone } = req.body;
+
+        // Kiểm tra họ và tên
+        if (
+            typeof fullName !== "string" ||
+            !fullName.trim() ||
+            fullName.trim().length > 150
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Họ và tên không được để trống và tối đa 150 ký tự!"
+            });
+        }
+
+        // Kiểm tra Email
+        if (
+            typeof email !== "string" ||
+            !email.trim() ||
+            email.trim().length > 150 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Email không hợp lệ hoặc vượt quá 150 ký tự!"
+            });
+        }
+
+        // Kiểm tra số điện thoại
+        if (
+            phone !== undefined &&
+            phone !== null &&
+            (
+                typeof phone !== "string" ||
+                phone.trim().length > 20
+            )
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Số điện thoại không hợp lệ hoặc vượt quá 20 ký tự!"
+            });
+        }
+
+        // Chuẩn hóa dữ liệu
+        const normalizedFullName = fullName.trim();
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const normalizedPhone = phone?.trim() || null;
+
+        // Gọi Service cập nhật thông tin
+        const customer =
+            await customerAuthService.updateCustomerProfile(
+                customerId,
+                normalizedFullName,
+                normalizedEmail,
+                normalizedPhone
+            );
+
+        // Kiểm tra khách hàng tồn tại
+        if (!customer) {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy khách hàng!"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Cập nhật thông tin cá nhân thành công!",
+            data: customer
+        });
+
+    } catch (error) {
+
+        // Email đã tồn tại
+        if (error.message === "EMAIL_ALREADY_EXISTS") {
+            return res.status(409).json({
+                success: false,
+                message: "Email đã được sử dụng bởi tài khoản khác!"
+            });
+        }
+
+        // Số điện thoại đã tồn tại
+        if (error.message === "PHONE_ALREADY_EXISTS") {
+            return res.status(409).json({
+                success: false,
+                message: "Số điện thoại đã được sử dụng bởi tài khoản khác!"
+            });
+        }
+
+        // Xử lý lỗi UNIQUE của SQL Server
+        if (error.number === 2601 || error.number === 2627) {
+            return res.status(409).json({
+                success: false,
+                message: "Email hoặc số điện thoại đã tồn tại!"
+            });
+        }
+
+        console.error("Update customer profile error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Lỗi máy chủ khi cập nhật thông tin cá nhân!"
+        });
+    }
+};
+
 module.exports = {
     register,
-    login
+    login,
+    getMe,
+    updateMe
 };
