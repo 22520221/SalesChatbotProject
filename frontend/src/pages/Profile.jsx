@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { User, Mail, Phone, CalendarDays, Save } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
+import { Link } from "react-router-dom";
+import { MapPin, ChevronRight } from "lucide-react";
 import "./Profile.css";
+
 
 function Profile() {
     const { customer, updateProfile } = useAuth();
@@ -260,6 +263,24 @@ function Profile() {
                     </form>
                 </section>
 
+                <Link
+                    to="/profile/addresses"
+                    className="profile-address-link"
+                >
+                    <div className="profile-address-icon">
+                        <MapPin size={24} />
+                    </div>
+
+                    <div className="profile-address-content">
+                        <h3>Địa chỉ giao hàng</h3>
+                        <p>Quản lý địa chỉ nhận hàng của bạn</p>
+                    </div>
+
+                    <ChevronRight
+                        size={22}
+                        className="profile-address-arrow"
+                    />
+                </Link>
             </div>
         </main>
     );

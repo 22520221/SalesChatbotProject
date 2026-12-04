@@ -1,8 +1,18 @@
-
 const express = require("express");
 const router = express.Router();
 
 const policyController = require("../controllers/policyController");
+
+const {
+    verifyToken,
+    authorizeAdmin
+} = require("../middlewares/authMiddleware");
+
+// PUBLIC: Lay danh sach chinh sach dang hoat dong
+router.get("/public", policyController.getPublicPolicies);
+
+// ADMIN: Yeu cau xac thuc va phan quyen
+router.use(verifyToken, authorizeAdmin);
 
 // GET all policies
 router.get("/", policyController.getAllPolicies);
