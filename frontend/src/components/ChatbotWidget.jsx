@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bot, MessageCircle, Send, X } from "lucide-react";
+import { Bot, MessageCircle, Mic, MicOff, Send, X } from "lucide-react";
 import {
     getChatbotHistory,
     sendChatbotMessage
@@ -41,7 +41,21 @@ function ChatbotWidget() {
     const [isLoading, setIsLoading] = useState(false);
     const [hasLoadedHistory, setHasLoadedHistory] = useState(false);
     const [sessionId] = useState(getOrCreateSessionId);
+    const [isListening, setIsListening] = useState(false);
     const messagesEndRef = useRef(null);
+    const recognitionRef = useRef(null);
+
+    const SpeechRecognition =
+        typeof window !== "undefined"
+            ? window.SpeechRecognition || window.webkitSpeechRecognition
+            : null;
+    const isSpeechSupported = Boolean(SpeechRecognition);
+
+    useEffect(() => {
+        return () => {
+            recognitionRef.current?.stop();
+        };
+    }, []);
 
     useEffect(() => {
         if (isOpen && !hasLoadedHistory) {
@@ -125,7 +139,48 @@ function ChatbotWidget() {
 
     const handleFormSubmit = (e) => {
         e.preventDefault();
+        if (isListening) {
+            recognitionRef.current?.stop();
+        }
         handleSend({ text: input });
+    };
+
+    const toggleListening = () => {
+        if (!SpeechRecognition) return;
+
+        if (isListening) {
+            recognitionRef.current?.stop();
+            setIsListening(false);
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "vi-VN";
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+            setIsListening(true);
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = Array.from(event.results)
+                .map((result) => result[0]?.transcript || "")
+                .join(" ")
+                .trim();
+            setInput(transcript);
+        };
+
+        recognition.onerror = () => {
+            setIsListening(false);
+        };
+
+        recognition.onend = () => {
+            setIsListening(false);
+        };
+
+        recognitionRef.current = recognition;
+        recognition.start();
     };
 
     return (
@@ -254,11 +309,27 @@ function ChatbotWidget() {
                     <form className="chatbot-input-area" onSubmit={handleFormSubmit}>
                         <input
                             type="text"
-                            placeholder="Nhập câu hỏi hoặc mã đơn hàng..."
+                            placeholder={
+                                isListening
+                                    ? "Đang nghe... hãy nói tiếng Việt"
+                                    : "Nhập câu hỏi hoặc mã đơn hàng..."
+                            }
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             disabled={isLoading}
                         />
+                        {isSpeechSupported && (
+                            <button
+                                type="button"
+                                className={`chatbot-mic-btn ${isListening ? "listening" : ""}`}
+                                onClick={toggleListening}
+                                disabled={isLoading}
+                                aria-label={isListening ? "Dừng ghi âm" : "Nói bằng giọng nói"}
+                                title={isListening ? "Dừng ghi âm" : "Nhập bằng giọng nói (Tiếng Việt)"}
+                            >
+                                {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+                            </button>
+                        )}
                         <button
                             type="submit"
                             disabled={isLoading || !input.trim()}
