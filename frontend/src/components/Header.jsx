@@ -42,7 +42,7 @@ function Header() {
 
                     <Link to="/" className="logo">
                         <Store size={30} />
-                        <span>SalesChatbot</span>
+                        <span>Calm&amp;Focus</span>
                     </Link>
 
                     <div className="search-box">

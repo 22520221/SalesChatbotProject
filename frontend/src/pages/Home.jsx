@@ -74,18 +74,18 @@ function Home() {
             <section className="hero">
                 <div className="hero-content">
                     <span className="hero-label">
-                        CHÀO MỪNG ĐẾN VỚI SALESCHATBOT
+                        CHÀO MỪNG ĐẾN VỚI CALM&amp;FOCUS
                     </span>
 
                     <h1>
-                        Công nghệ hiện đại
+                        Tập trung nhẹ nhàng
                         <br />
-                        Cho cuộc sống tiện nghi
+                        Cho cuộc sống cân bằng
                     </h1>
 
                     <p>
-                        Khám phá các sản phẩm công nghệ chất lượng
-                        với mức giá hợp lý dành cho bạn.
+                        Khám phá các sản phẩm hỗ trợ ADHD, ghi chú và nhắc việc
+                        giúp bạn giữ nhịp sống bình tĩnh và hiệu quả mỗi ngày.
                     </p>
 
                     <Link to="/products" className="hero-button">
@@ -162,7 +162,14 @@ function Home() {
                                 key={product.ProductID}
                             >
                                 <div className="product-image">
-                                    <ShoppingBag size={55} />
+                                    {product.ImageURL ? (
+                                        <img
+                                            src={product.ImageURL}
+                                            alt={product.ProductName}
+                                        />
+                                    ) : (
+                                        <ShoppingBag size={55} />
+                                    )}
                                 </div>
 
                                 <div className="product-info">

@@ -147,13 +147,13 @@ Các bảng dữ liệu chính:
 
 ### 6.3. Chatbot Messenger
 
-- [ ] Xây dựng giao diện chatbot.
-- [ ] Tư vấn và giới thiệu sản phẩm.
-- [ ] Tra cứu chính sách bán hàng.
-- [ ] Tra cứu thông tin đơn hàng.
-- [ ] Lưu lịch sử hội thoại.
-- [ ] Tích hợp Facebook Messenger API.
-- [ ] Xây dựng Webhook nhận và xử lý tin nhắn.
+- [x] Xây dựng giao diện chatbot.
+- [x] Tư vấn và giới thiệu sản phẩm.
+- [x] Tra cứu chính sách bán hàng.
+- [x] Tra cứu thông tin đơn hàng.
+- [x] Lưu lịch sử hội thoại.
+- [x] Tích hợp Facebook Messenger API.
+- [x] Xây dựng Webhook nhận và xử lý tin nhắn.
 
 ### 6.4. Kiểm thử và hoàn thiện
 

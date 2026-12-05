@@ -7,11 +7,12 @@ const config = {
     password: process.env.DB_PASSWORD,
 
     server: process.env.DB_SERVER || "localhost",
+    ...(process.env.DB_PORT ? { port: Number(process.env.DB_PORT) } : {}),
 
     database: process.env.DB_NAME,
 
     options: {
-        instanceName: process.env.DB_INSTANCE || "SQLEXPRESS",
+        ...(process.env.DB_INSTANCE ? { instanceName: process.env.DB_INSTANCE } : {}),
         encrypt: process.env.DB_ENCRYPT === "true",
         trustServerCertificate:
             process.env.DB_TRUST_SERVER_CERTIFICATE === "true"

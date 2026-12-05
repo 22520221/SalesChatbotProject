@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import ChatbotWidget from "./components/ChatbotWidget";
 
 import Profile from "./pages/Profile";
 import Addresses from "./pages/Addresses";
@@ -70,6 +71,7 @@ function StorefrontLayout() {
                 <Route path="*" element={<Placeholder title="Không tìm thấy trang" />} />
             </Routes>
             <Footer />
+            <ChatbotWidget />
         </>
     );
 }
