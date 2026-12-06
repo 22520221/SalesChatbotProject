@@ -3,6 +3,13 @@ const express = require("express");
 const router = express.Router();
 
 const orderController = require("../controllers/orderController");
+const { verifyCustomerToken } = require("../middlewares/customerAuthMiddleware");
+
+// GET /api/orders/my (Khách hàng xem đơn của chính mình)
+router.get("/my", verifyCustomerToken, orderController.getMyOrders);
+
+// POST /api/orders/track (Tra cứu đơn hàng theo mã đơn + SĐT)
+router.post("/track", orderController.trackOrder);
 
 // GET /api/orders
 router.get("/", orderController.getAllOrders);

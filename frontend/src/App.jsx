@@ -13,6 +13,7 @@ import Home from "./pages/Home";
 import Products from "./pages/Products";
 import ProductDetail from "./pages/ProductDetail";
 import Cart from "./pages/Cart";
+import Orders from "./pages/Orders";
 import Checkout from "./pages/Checkout";
 import Payment from "./pages/Payment";
 import Register from "./pages/Register";
@@ -51,6 +52,7 @@ function StorefrontLayout() {
                 <Route path="/products" element={<Products />} />
                 <Route path="/products/:id" element={<ProductDetail />} />
                 <Route path="/cart" element={<Cart />} />
+                <Route path="/orders" element={<Orders />} />
                 <Route
                 path="/checkout"
                 element={

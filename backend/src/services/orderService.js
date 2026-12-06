@@ -503,10 +503,101 @@ const deleteOrder = async (id) => {
     }
 };
 
+const attachOrderItems = async (pool, orders) => {
+    if (!Array.isArray(orders) || orders.length === 0) {
+        return orders;
+    }
+
+    const orderIds = orders.map((o) => Number(o.OrderID)).filter(Number.isInteger);
+    if (orderIds.length === 0) return orders;
+
+    const itemsRes = await pool.request().query(`
+        SELECT
+            oi.OrderItemID,
+            oi.OrderID,
+            oi.ProductID,
+            oi.ProductName,
+            oi.UnitPrice,
+            oi.Quantity,
+            ISNULL(oi.Subtotal, oi.UnitPrice * oi.Quantity) AS Subtotal,
+            p.ImageURL
+        FROM dbo.OrderItems oi
+        LEFT JOIN dbo.Products p
+            ON oi.ProductID = p.ProductID
+        WHERE oi.OrderID IN (${orderIds.join(",")})
+        ORDER BY oi.OrderItemID ASC
+    `);
+
+    const itemsByOrder = new Map();
+    for (const item of itemsRes.recordset) {
+        if (!itemsByOrder.has(item.OrderID)) {
+            itemsByOrder.set(item.OrderID, []);
+        }
+        itemsByOrder.get(item.OrderID).push(item);
+    }
+
+    return orders.map((o) => ({
+        ...o,
+        Items: itemsByOrder.get(o.OrderID) || []
+    }));
+};
+
+const getOrdersByCustomer = async (customerId) => {
+    const pool = await connectDB();
+
+    const result = await pool.request()
+        .input("CustomerID", sql.Int, customerId)
+        .query(`
+            SELECT
+                OrderID,
+                OrderCode,
+                CustomerID,
+                RecipientName,
+                RecipientPhone,
+                ShippingAddress,
+                TotalAmount,
+                OrderSource,
+                PaymentMethod,
+                OrderStatus,
+                PaymentStatus,
+                Note,
+                OrderDate
+            FROM dbo.Orders
+            WHERE CustomerID = @CustomerID
+            ORDER BY OrderDate DESC, OrderID DESC
+        `);
+
+    return await attachOrderItems(pool, result.recordset);
+};
+
+const trackOrder = async (orderCode, phone) => {
+    const pool = await connectDB();
+    const order = await getOrderByCode(orderCode.trim().toUpperCase());
+
+    if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+    }
+
+    const cleanInput = String(phone || "").replace(/\D/g, "");
+    const cleanOrderPhone = String(order.RecipientPhone || "").replace(/\D/g, "");
+
+    if (
+        cleanInput.length < 4 ||
+        (!cleanOrderPhone.endsWith(cleanInput) && cleanOrderPhone !== cleanInput)
+    ) {
+        throw new Error("PHONE_MISMATCH");
+    }
+
+    const [enriched] = await attachOrderItems(pool, [order]);
+    return enriched;
+};
+
 module.exports = {
     getAllOrders,
     getOrderById,
     getOrderByCode,
+    getOrdersByCustomer,
+    trackOrder,
     createOrder,
     updateOrder,
     deleteOrder

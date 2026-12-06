@@ -15,6 +15,7 @@ CREATE TABLE [dbo].[Customers] (
     [FullName] NVARCHAR(150) NOT NULL,
     [Email] NVARCHAR(150) NULL,
     [Phone] NVARCHAR(20) NULL,
+    [PasswordHash] NVARCHAR(255) NULL,
     [MessengerPSID] NVARCHAR(100) NULL,
     [CreatedAt] DATETIME2(7) NOT NULL DEFAULT (sysdatetime()),
     CONSTRAINT [PK__Customer__A4AE64B86B9D099D] PRIMARY KEY ([CustomerID])
@@ -119,6 +120,7 @@ CREATE TABLE [dbo].[Orders] (
     [OrderStatus] VARCHAR(30) NOT NULL DEFAULT ('PENDING'),
     [PaymentStatus] VARCHAR(30) NOT NULL DEFAULT ('UNPAID'),
     [Note] NVARCHAR(500) NULL,
+    [StockDeducted] BIT NOT NULL DEFAULT ((0)),
     [OrderDate] DATETIME2(7) NOT NULL DEFAULT (sysdatetime()),
     CONSTRAINT [PK__Orders__C3905BAFF12BC0C3] PRIMARY KEY ([OrderID]),
     CONSTRAINT [UQ_Orders_OrderCode] UNIQUE ([OrderCode]),
@@ -156,7 +158,7 @@ CREATE TABLE [dbo].[OrderItems] (
     [ProductName] NVARCHAR(200) NOT NULL,
     [UnitPrice] DECIMAL(18, 2) NOT NULL,
     [Quantity] INT NOT NULL,
-    [Subtotal] DECIMAL(18, 2) NULL,
+    [Subtotal] AS ([UnitPrice] * [Quantity]),
     CONSTRAINT [PK__OrderIte__57ED06A1CB0D7DBC] PRIMARY KEY ([OrderItemID]),
     CONSTRAINT [FK_OrderItems_Orders] FOREIGN KEY ([OrderID]) REFERENCES [dbo].[Orders] ([OrderID]) ON DELETE CASCADE,
     CONSTRAINT [FK_OrderItems_Products] FOREIGN KEY ([ProductID]) REFERENCES [dbo].[Products] ([ProductID])

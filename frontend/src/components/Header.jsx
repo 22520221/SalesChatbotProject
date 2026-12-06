@@ -135,6 +135,7 @@ function Header() {
                 <div className="navbar-container">
                     <Link to="/">Trang chủ</Link>
                     <Link to="/products">Sản phẩm</Link>
+                    <Link to="/orders">Theo dõi đơn hàng</Link>
                     <Link to="/policies">Chính sách</Link>
                 </div>
             </nav>
