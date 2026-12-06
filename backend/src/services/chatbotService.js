@@ -550,7 +550,7 @@ const GEMINI_TOOLS = [
 ];
 
 const SYSTEM_INSTRUCTION =
-    "Bạn là trợ lý bán hàng thân thiện, chuyên nghiệp của cửa hàng trực tuyến. " +
+    "Bạn là trợ lý bán hàng thân thiện, chuyên nghiệp của cửa hàng Calm & Focus (sản phẩm hỗ trợ tập trung và ADHD). " +
     "Nhiệm vụ của bạn là tư vấn sản phẩm, giải đáp chính sách bán hàng và hỗ trợ tra cứu đơn hàng bằng tiếng Việt. " +
     "QUY TẮC BẮT BUỘC: " +
     "1) Luôn gọi các hàm công cụ (search_products, list_categories, get_policies, track_order, create_cart_link) để lấy dữ liệu thật từ hệ thống trước khi trả lời về sản phẩm, giá, tồn kho, chính sách hoặc đơn hàng. " +
@@ -558,6 +558,175 @@ const SYSTEM_INSTRUCTION =
     "3) Khi khách hàng muốn mua, đặt hàng hoặc thêm một hoặc nhiều sản phẩm vào giỏ, hãy gọi search_products (nếu chưa có ProductID) rồi gọi create_cart_link để tạo link giỏ hàng cho khách. " +
     "4) Nếu track_order trả về requiresVerification=true, hãy lịch sự yêu cầu khách cung cấp thêm 4 số cuối SĐT nhận hàng. " +
     "5) Trả lời ngắn gọn, rõ ràng, dễ đọc trên khung chat.";
+
+const normalizeSchemaForOpenAI = (schema) => {
+    if (!schema || typeof schema !== "object") return schema;
+    const next = { ...schema };
+    if (typeof next.type === "string") {
+        next.type = next.type.toLowerCase();
+    }
+    if (next.properties) {
+        next.properties = Object.fromEntries(
+            Object.entries(next.properties).map(([k, v]) => [k, normalizeSchemaForOpenAI(v)])
+        );
+    }
+    if (next.items) {
+        next.items = normalizeSchemaForOpenAI(next.items);
+    }
+    return next;
+};
+
+const GROQ_TOOLS = GEMINI_TOOLS[0].functionDeclarations.map((fn) => ({
+    type: "function",
+    function: {
+        name: fn.name,
+        description: fn.description,
+        parameters: normalizeSchemaForOpenAI(fn.parameters)
+    }
+}));
+
+const executeToolCall = async (name, args, conversation, state) => {
+    if (name === "search_products") {
+        state.detectedIntent = "PRODUCT_SEARCH";
+        const items = await lookupProducts(args || {});
+        if (items.length > 0) {
+            const existingIds = new Set(state.collectedCards.map((c) => c.ProductID));
+            state.collectedCards.push(...items.filter((i) => !existingIds.has(i.ProductID)));
+        }
+        return { products: items };
+    }
+    if (name === "list_categories") {
+        state.detectedIntent = "PRODUCT_SEARCH";
+        return { categories: await lookupCategories() };
+    }
+    if (name === "get_policies") {
+        state.detectedIntent = "POLICY_LOOKUP";
+        return { policies: await lookupPolicies(args || {}) };
+    }
+    if (name === "track_order") {
+        state.detectedIntent = "ORDER_TRACKING";
+        return await lookupOrder({
+            orderCode: args?.orderCode,
+            phone: args?.phone,
+            conversationCustomerId: conversation?.CustomerID
+        });
+    }
+    if (name === "create_cart_link") {
+        state.detectedIntent = "CART_LINK";
+        const res = await buildCartLink({
+            items: args?.items || [],
+            psid: conversation?.MessengerPSID || null
+        });
+        if (res.cartUrl) {
+            state.collectedCartUrl = res.cartUrl;
+        }
+        return res;
+    }
+    return {};
+};
+
+const callGroqAPI = async (messages) => {
+    const apiKey = process.env.GROQ_API_KEY;
+    const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+    const url = "https://api.groq.com/openai/v1/chat/completions";
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`
+            },
+            signal: controller.signal,
+            body: JSON.stringify({
+                model,
+                messages,
+                tools: GROQ_TOOLS,
+                tool_choice: "auto",
+                temperature: 0.4,
+                max_tokens: 600
+            })
+        });
+
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`Groq API HTTP ${response.status}: ${errText}`);
+        }
+
+        return await response.json();
+    } finally {
+        clearTimeout(timeoutId);
+    }
+};
+
+const handleWithGroq = async (messageText, recentMessages, conversation) => {
+    const messages = [
+        { role: "system", content: SYSTEM_INSTRUCTION },
+        ...recentMessages.map((msg) => ({
+            role: msg.SenderType === "CUSTOMER" ? "user" : "assistant",
+            content: msg.MessageText
+        })),
+        { role: "user", content: messageText }
+    ];
+
+    const state = {
+        collectedCards: [],
+        collectedCartUrl: null,
+        detectedIntent: "GENERAL"
+    };
+
+    for (let step = 0; step < 3; step++) {
+        const data = await callGroqAPI(messages);
+        const choiceMessage = data.choices?.[0]?.message;
+        if (!choiceMessage) {
+            throw new Error("Groq trả về phản hồi rỗng.");
+        }
+
+        const toolCalls = choiceMessage.tool_calls || [];
+        if (toolCalls.length === 0) {
+            const textPart = (choiceMessage.content || "").trim();
+            if (!textPart) {
+                throw new Error("Groq trả về nội dung rỗng.");
+            }
+            return {
+                intent: state.detectedIntent,
+                text: textPart,
+                quickReplies: DEFAULT_QUICK_REPLIES,
+                cards: state.collectedCards.slice(0, 6),
+                cartUrl: state.collectedCartUrl
+            };
+        }
+
+        messages.push(choiceMessage);
+
+        for (const tc of toolCalls) {
+            let parsedArgs = {};
+            try {
+                parsedArgs = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {};
+            } catch {
+                parsedArgs = {};
+            }
+
+            const resultData = await executeToolCall(
+                tc.function?.name,
+                parsedArgs,
+                conversation,
+                state
+            );
+
+            messages.push({
+                role: "tool",
+                tool_call_id: tc.id,
+                content: JSON.stringify(resultData)
+            });
+        }
+    }
+
+    throw new Error("Vượt quá số vòng lặp tool call của Groq.");
+};
 
 const callGeminiAPI = async (contents) => {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -601,9 +770,11 @@ const handleWithGemini = async (messageText, recentMessages, conversation) => {
     }));
     contents.push({ role: "user", parts: [{ text: messageText }] });
 
-    let collectedCards = [];
-    let collectedCartUrl = null;
-    let detectedIntent = "GENERAL";
+    const state = {
+        collectedCards: [],
+        collectedCartUrl: null,
+        detectedIntent: "GENERAL"
+    };
 
     for (let step = 0; step < 3; step++) {
         const data = await callGeminiAPI(contents);
@@ -617,11 +788,11 @@ const handleWithGemini = async (messageText, recentMessages, conversation) => {
                 throw new Error("Gemini trả về nội dung rỗng.");
             }
             return {
-                intent: detectedIntent,
+                intent: state.detectedIntent,
                 text: textPart,
                 quickReplies: DEFAULT_QUICK_REPLIES,
-                cards: collectedCards,
-                cartUrl: collectedCartUrl
+                cards: state.collectedCards.slice(0, 6),
+                cartUrl: state.collectedCartUrl
             };
         }
 
@@ -630,36 +801,7 @@ const handleWithGemini = async (messageText, recentMessages, conversation) => {
         const functionResponses = [];
         for (const fcPart of functionCalls) {
             const { name, args } = fcPart.functionCall;
-            let resultData = null;
-
-            if (name === "search_products") {
-                detectedIntent = "PRODUCT_SEARCH";
-                const items = await lookupProducts(args || {});
-                collectedCards = items;
-                resultData = { products: items };
-            } else if (name === "list_categories") {
-                detectedIntent = "PRODUCT_SEARCH";
-                resultData = { categories: await lookupCategories() };
-            } else if (name === "get_policies") {
-                detectedIntent = "POLICY_LOOKUP";
-                resultData = { policies: await lookupPolicies(args || {}) };
-            } else if (name === "track_order") {
-                detectedIntent = "ORDER_TRACKING";
-                resultData = await lookupOrder({
-                    orderCode: args?.orderCode,
-                    phone: args?.phone,
-                    conversationCustomerId: conversation?.CustomerID
-                });
-            } else if (name === "create_cart_link") {
-                detectedIntent = "CART_LINK";
-                resultData = await buildCartLink({
-                    items: args?.items || [],
-                    psid: conversation?.MessengerPSID || null
-                });
-                if (resultData.cartUrl) {
-                    collectedCartUrl = resultData.cartUrl;
-                }
-            }
+            const resultData = await executeToolCall(name, args, conversation, state);
 
             functionResponses.push({
                 functionResponse: {
@@ -719,17 +861,28 @@ const processIncomingMessage = async ({
     }
 
     if (!reply) {
-        const apiKey = process.env.GEMINI_API_KEY;
-        const hasValidGeminiKey = apiKey && !apiKey.startsWith("your_");
+        const groqKey = process.env.GROQ_API_KEY;
+        const hasValidGroqKey = groqKey && !groqKey.startsWith("your_");
+        const geminiKey = process.env.GEMINI_API_KEY;
+        const hasValidGeminiKey = geminiKey && !geminiKey.startsWith("your_");
 
-        if (hasValidGeminiKey) {
+        if (hasValidGroqKey) {
+            try {
+                reply = await handleWithGroq(cleanText, recentMessages, conversation);
+            } catch (error) {
+                console.warn("Groq fallback triggered:", error.message);
+            }
+        }
+
+        if (!reply && hasValidGeminiKey) {
             try {
                 reply = await handleWithGemini(cleanText, recentMessages, conversation);
             } catch (error) {
                 console.warn("Gemini fallback triggered:", error.message);
-                reply = await handleRuleBased(cleanText, conversation);
             }
-        } else {
+        }
+
+        if (!reply) {
             reply = await handleRuleBased(cleanText, conversation);
         }
     }
