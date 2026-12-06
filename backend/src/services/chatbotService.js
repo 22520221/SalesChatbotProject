@@ -395,8 +395,12 @@ const handleRuleBased = async (messageText, conversation) => {
     // 4. Tư vấn / tìm kiếm sản phẩm
     const maxPrice = extractMaxPrice(norm);
     const cleanedSearch = messageText
-        .replace(/(tìm|kiếm|tư vấn|cho xem|có|bán|sản phẩm|giá|dưới|khoảng|tầm|shop|mình|muốn|mua|cần|xem)/gi, " ")
-        .replace(/\d+\s*(k|tr|triệu|nghìn|ngàn)/gi, " ")
+        .replace(/[.,?!;:"'()]/g, " ")
+        .replace(
+            /(^|\s)(tìm|kiếm|tư vấn|cho|xem|có|bán|sản phẩm|giá|dưới|khoảng|tầm|shop|cửa hàng|mình|tôi|em|anh|chị|bạn|muốn|mua|cần|nào|không|ko|với|giúp|nhé|nha|ạ|ơi|được|gì|những|các|một|vài|mẫu|loại|bao nhiêu|tiền)(?=\s|$)/gi,
+            " "
+        )
+        .replace(/\d+\s*(k|tr|triệu|nghìn|ngàn|đ|vnd)/gi, " ")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -407,10 +411,18 @@ const handleRuleBased = async (messageText, conversation) => {
         norm.includes("tu van") ||
         norm.includes("mua")
     ) {
-        const products = await lookupProducts({
+        let products = await lookupProducts({
             keyword: cleanedSearch.length >= 2 ? cleanedSearch : null,
             maxPrice
         });
+
+        // Nếu lọc kèm từ khóa dư không ra kết quả nhưng có mức giá, thử lọc chỉ theo giá
+        if (products.length === 0 && maxPrice !== null) {
+            products = await lookupProducts({
+                keyword: null,
+                maxPrice
+            });
+        }
 
         if (products.length > 0) {
             return {
