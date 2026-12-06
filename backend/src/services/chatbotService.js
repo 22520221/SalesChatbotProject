@@ -348,6 +348,40 @@ const extractMaxPrice = (normText) => {
     return null;
 };
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const matchProductsInSentence = (normText, allProducts) => {
+    const candidates = allProducts
+        .map((p) => {
+            const full = normalizeText(p.ProductName);
+            const core = full.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+            return { product: p, full, core };
+        })
+        .sort((a, b) => b.core.length - a.core.length);
+
+    let workingText = normText;
+    const matched = [];
+
+    for (const item of candidates) {
+        const phrase = workingText.includes(item.full)
+            ? item.full
+            : item.core.length >= 4 && workingText.includes(item.core)
+                ? item.core
+                : null;
+
+        if (!phrase) continue;
+
+        const qtyRegex = new RegExp(`(?:^|\\s)(\\d+)\\s+${escapeRegex(phrase)}`);
+        const qtyMatch = workingText.match(qtyRegex);
+        const quantity = qtyMatch ? Math.max(1, Number(qtyMatch[1])) : 1;
+
+        matched.push({ product: item.product, quantity });
+        workingText = workingText.replace(phrase, " ");
+    }
+
+    return matched;
+};
+
 const handleRuleBased = async (messageText, conversation) => {
     const norm = normalizeText(messageText);
 
@@ -430,6 +464,45 @@ const handleRuleBased = async (messageText, conversation) => {
                 text: `Mình tìm thấy ${products.length} sản phẩm phù hợp cho bạn:`,
                 quickReplies: DEFAULT_QUICK_REPLIES,
                 cards: products
+            };
+        }
+
+        // Nếu chưa khớp theo 1 chuỗi đơn, thử tách nhiều sản phẩm trong cùng câu
+        const catalog = await lookupProducts({ maxPrice });
+        const matchedItems = matchProductsInSentence(norm, catalog);
+        if (matchedItems.length > 0) {
+            const isBuyIntent = /\b(lay|dat|mua|chot|them vao gio|gio hang)\b/.test(norm);
+            if (isBuyIntent) {
+                const cartResult = await buildCartLink({
+                    items: matchedItems.map((m) => ({
+                        productId: m.product.ProductID,
+                        quantity: m.quantity
+                    })),
+                    psid: conversation?.MessengerPSID || null
+                });
+
+                if (cartResult.cartUrl) {
+                    const lines = cartResult.items.map(
+                        (i) => `• ${i.ProductName} (x${i.Quantity}): ${formatCurrency(i.Price * i.Quantity)}`
+                    );
+                    return {
+                        intent: "CART_LINK",
+                        text:
+                            `Dạ, mình đã chuẩn bị sẵn giỏ hàng cho bạn:\n` +
+                            `${lines.join("\n")}\n` +
+                            `Tổng tạm tính: ${formatCurrency(cartResult.totalEstimated)}`,
+                        quickReplies: DEFAULT_QUICK_REPLIES,
+                        cards: matchedItems.map((m) => m.product),
+                        cartUrl: cartResult.cartUrl
+                    };
+                }
+            }
+
+            return {
+                intent: "PRODUCT_SEARCH",
+                text: `Mình tìm thấy ${matchedItems.length} sản phẩm bạn đang quan tâm:`,
+                quickReplies: DEFAULT_QUICK_REPLIES,
+                cards: matchedItems.map((m) => m.product)
             };
         }
 
