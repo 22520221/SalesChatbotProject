@@ -625,9 +625,16 @@ const executeToolCall = async (name, args, conversation, state) => {
     return {};
 };
 
-const callGroqAPI = async (messages) => {
+const GROQ_FALLBACK_MODELS = [
+    ...new Set([
+        process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b"
+    ])
+];
+
+const callGroqAPI = async (messages, model) => {
     const apiKey = process.env.GROQ_API_KEY;
-    const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
     const url = "https://api.groq.com/openai/v1/chat/completions";
 
     const controller = new AbortController();
@@ -653,7 +660,9 @@ const callGroqAPI = async (messages) => {
 
         if (!response.ok) {
             const errText = await response.text();
-            throw new Error(`Groq API HTTP ${response.status}: ${errText}`);
+            const err = new Error(`Groq API HTTP ${response.status}: ${errText}`);
+            err.status = response.status;
+            throw err;
         }
 
         return await response.json();
@@ -663,69 +672,83 @@ const callGroqAPI = async (messages) => {
 };
 
 const handleWithGroq = async (messageText, recentMessages, conversation) => {
-    const messages = [
-        { role: "system", content: SYSTEM_INSTRUCTION },
-        ...recentMessages.map((msg) => ({
-            role: msg.SenderType === "CUSTOMER" ? "user" : "assistant",
-            content: msg.MessageText
-        })),
-        { role: "user", content: messageText }
-    ];
+    let lastError = null;
 
-    const state = {
-        collectedCards: [],
-        collectedCartUrl: null,
-        detectedIntent: "GENERAL"
-    };
+    for (const model of GROQ_FALLBACK_MODELS) {
+        const messages = [
+            { role: "system", content: SYSTEM_INSTRUCTION },
+            ...recentMessages.map((msg) => ({
+                role: msg.SenderType === "CUSTOMER" ? "user" : "assistant",
+                content: msg.MessageText
+            })),
+            { role: "user", content: messageText }
+        ];
 
-    for (let step = 0; step < 3; step++) {
-        const data = await callGroqAPI(messages);
-        const choiceMessage = data.choices?.[0]?.message;
-        if (!choiceMessage) {
-            throw new Error("Groq trả về phản hồi rỗng.");
-        }
+        const state = {
+            collectedCards: [],
+            collectedCartUrl: null,
+            detectedIntent: "GENERAL"
+        };
 
-        const toolCalls = choiceMessage.tool_calls || [];
-        if (toolCalls.length === 0) {
-            const textPart = (choiceMessage.content || "").trim();
-            if (!textPart) {
-                throw new Error("Groq trả về nội dung rỗng.");
+        try {
+            for (let step = 0; step < 3; step++) {
+                const data = await callGroqAPI(messages, model);
+                const choiceMessage = data.choices?.[0]?.message;
+                if (!choiceMessage) {
+                    throw new Error("Groq trả về phản hồi rỗng.");
+                }
+
+                const toolCalls = choiceMessage.tool_calls || [];
+                if (toolCalls.length === 0) {
+                    const textPart = (choiceMessage.content || "").trim();
+                    if (!textPart) {
+                        throw new Error("Groq trả về nội dung rỗng.");
+                    }
+                    return {
+                        intent: state.detectedIntent,
+                        text: textPart,
+                        quickReplies: DEFAULT_QUICK_REPLIES,
+                        cards: state.collectedCards.slice(0, 6),
+                        cartUrl: state.collectedCartUrl
+                    };
+                }
+
+                messages.push(choiceMessage);
+
+                for (const tc of toolCalls) {
+                    let parsedArgs = {};
+                    try {
+                        parsedArgs = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {};
+                    } catch {
+                        parsedArgs = {};
+                    }
+
+                    const resultData = await executeToolCall(
+                        tc.function?.name,
+                        parsedArgs,
+                        conversation,
+                        state
+                    );
+
+                    messages.push({
+                        role: "tool",
+                        tool_call_id: tc.id,
+                        content: JSON.stringify(resultData)
+                    });
+                }
             }
-            return {
-                intent: state.detectedIntent,
-                text: textPart,
-                quickReplies: DEFAULT_QUICK_REPLIES,
-                cards: state.collectedCards.slice(0, 6),
-                cartUrl: state.collectedCartUrl
-            };
-        }
-
-        messages.push(choiceMessage);
-
-        for (const tc of toolCalls) {
-            let parsedArgs = {};
-            try {
-                parsedArgs = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {};
-            } catch {
-                parsedArgs = {};
+            throw new Error("Vượt quá số vòng lặp tool call của Groq.");
+        } catch (error) {
+            lastError = error;
+            if (error.status === 404) {
+                console.warn(`Groq model ${model} not accessible, trying next fallback...`);
+                continue;
             }
-
-            const resultData = await executeToolCall(
-                tc.function?.name,
-                parsedArgs,
-                conversation,
-                state
-            );
-
-            messages.push({
-                role: "tool",
-                tool_call_id: tc.id,
-                content: JSON.stringify(resultData)
-            });
+            throw error;
         }
     }
 
-    throw new Error("Vượt quá số vòng lặp tool call của Groq.");
+    throw lastError || new Error("Không có Groq model khả dụng.");
 };
 
 const callGeminiAPI = async (contents) => {
