@@ -1,0 +1,343 @@
+.payment-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    color: #1e293b;
+}
+
+.payment-page h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.payment-description {
+    color: #64748b;
+    margin-bottom: 28px;
+}
+
+.payment-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 24px;
+    align-items: start;
+}
+
+.payment-card,
+.payment-details {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+/* Tiêu đề thanh toán */
+
+.payment-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.payment-card-title h2 {
+    margin: 0;
+    font-size: 21px;
+    color: #0f172a;
+}
+
+.payment-card-title svg {
+    color: #2563eb;
+}
+
+/* Thông báo Sandbox */
+
+.payment-sandbox-warning {
+    padding: 12px 16px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    color: #92400e;
+    font-size: 14px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+/* Mã QR */
+
+.payment-qr {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 24px auto;
+    padding: 16px;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.payment-qr svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Số tiền thanh toán */
+
+.payment-amount {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.payment-amount span {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.payment-amount strong {
+    font-size: 32px;
+    color: #2563eb;
+}
+
+.payment-qr-description {
+    margin: 0 auto 24px;
+    max-width: 420px;
+    font-size: 14px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.7;
+}
+
+/* Nút xác nhận thanh toán */
+
+.payment-confirm {
+    width: 100%;
+    padding: 15px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.payment-confirm:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.payment-confirm:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* Thông tin đơn hàng */
+
+.payment-details h2 {
+    margin: 0 0 20px;
+    font-size: 20px;
+    color: #0f172a;
+}
+
+.payment-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.payment-detail-row > span:first-child {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.payment-detail-row strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Trạng thái thanh toán */
+
+.payment-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.payment-status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.payment-status.paid {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.payment-status.unavailable {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* Tổng tiền */
+
+.payment-total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 24px;
+    font-weight: 600;
+}
+
+.payment-total strong {
+    font-size: 25px;
+    color: #2563eb;
+}
+
+/* Thanh toán thành công */
+
+.payment-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 36px 10px;
+}
+
+.payment-success > svg {
+    color: #16a34a;
+    margin-bottom: 20px;
+}
+
+.payment-success h2 {
+    margin: 0 0 12px;
+    font-size: 25px;
+    color: #15803d;
+}
+
+.payment-success p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.payment-success-amount {
+    margin: 20px 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: #16a34a;
+}
+
+/* Nút điều hướng */
+
+.payment-home {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 12px 24px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+}
+
+.payment-home:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+}
+
+/* Thông báo lỗi */
+
+.payment-error {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+/* Trạng thái tải và không tìm thấy */
+
+.payment-loading,
+.payment-empty {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.payment-loading {
+    color: #64748b;
+}
+
+.payment-empty > svg {
+    color: #f59e0b;
+    margin-bottom: 16px;
+}
+
+.payment-empty h2 {
+    margin-bottom: 12px;
+    font-size: 22px;
+}
+
+.payment-empty p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .payment-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 576px) {
+    .payment-page {
+        padding: 24px 12px;
+    }
+
+    .payment-page h1 {
+        font-size: 25px;
+    }
+
+    .payment-card,
+    .payment-details {
+        padding: 16px;
+    }
+
+    .payment-card-title h2 {
+        font-size: 18px;
+    }
+
+    .payment-amount strong,
+    .payment-success-amount {
+        font-size: 27px;
+    }
+
+    .payment-total strong {
+        font-size: 22px;
+    }
+
+    .payment-confirm {
+        font-size: 14px;
+    }
+}
