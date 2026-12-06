@@ -1,8 +1,15 @@
-
 const express = require("express");
 const router = express.Router();
 
 const paymentController = require("../controllers/paymentController");
+
+const {
+    verifyToken,
+    authorizeAdmin
+} = require("../middlewares/authMiddleware");
+
+// Chỉ Admin được quản lý thanh toán
+router.use(verifyToken, authorizeAdmin);
 
 // GET /api/payments
 router.get("/", paymentController.getAllPayments);

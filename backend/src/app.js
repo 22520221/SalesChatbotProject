@@ -15,6 +15,7 @@ const authRoutes = require("./routes/authRoutes");
 const policyRoutes = require("./routes/policyRoutes");
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const conversationRoutes = require('./routes/conversationRoutes');
+const checkoutRoutes = require("./routes/checkoutRoutes");
 
 const { verifyToken, authorizeAdmin } = require("./middlewares/authMiddleware");
 
@@ -38,6 +39,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/policies", policyRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/conversations', conversationRoutes);
+app.use("/api/checkout", checkoutRoutes);
 
 // 404 handler
 app.use((req, res) => {

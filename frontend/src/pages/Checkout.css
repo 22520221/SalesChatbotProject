@@ -1,0 +1,368 @@
+.checkout-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    color: #1e293b;
+}
+
+.checkout-page h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.checkout-description {
+    color: #64748b;
+    margin-bottom: 28px;
+}
+
+.checkout-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.checkout-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Các khối nội dung */
+
+.checkout-section,
+.checkout-summary {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.checkout-section h2,
+.checkout-summary h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    margin: 0 0 20px;
+    color: #0f172a;
+}
+
+.checkout-section h2 svg {
+    color: #2563eb;
+}
+
+/* Địa chỉ giao hàng */
+
+.checkout-addresses {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkout-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.checkout-address:hover {
+    border-color: #93c5fd;
+}
+
+.checkout-address.selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.checkout-address input {
+    margin-top: 4px;
+    accent-color: #2563eb;
+}
+
+.checkout-address p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.checkout-default {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 12px;
+}
+
+.checkout-address-link {
+    display: inline-block;
+    margin-top: 16px;
+    color: #2563eb;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.checkout-no-address {
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.checkout-no-address a {
+    display: inline-block;
+    margin-top: 10px;
+    color: #2563eb;
+}
+
+/* Danh sách sản phẩm */
+
+.checkout-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.checkout-product:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.checkout-product-image {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border-radius: 8px;
+    overflow: hidden;
+    color: #94a3b8;
+}
+
+.checkout-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.checkout-product-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.checkout-product-info p {
+    margin: 5px 0 0;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.checkout-product > strong {
+    color: #2563eb;
+    white-space: nowrap;
+}
+
+/* Phương thức thanh toán */
+
+.checkout-payment-method {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+}
+
+.checkout-payment-method > svg {
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.checkout-payment-method p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Ghi chú */
+
+.checkout-section textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+.checkout-section textarea:focus {
+    border-color: #2563eb;
+}
+
+/* Tổng đơn hàng */
+
+.checkout-summary {
+    position: sticky;
+    top: 24px;
+}
+
+.checkout-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+.checkout-total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+    margin: 20px 0;
+    font-weight: 600;
+}
+
+.checkout-total strong {
+    font-size: 23px;
+    color: #2563eb;
+}
+
+.checkout-submit {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.checkout-submit:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.checkout-submit:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.checkout-back {
+    display: block;
+    margin-top: 16px;
+    text-align: center;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.checkout-back:hover {
+    color: #2563eb;
+}
+
+/* Thông báo lỗi */
+
+.checkout-error {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+/* Giỏ hàng trống */
+
+.checkout-empty {
+    text-align: center;
+    padding: 70px 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.checkout-empty svg {
+    color: #94a3b8;
+    margin-bottom: 16px;
+}
+
+.checkout-empty p {
+    color: #64748b;
+    margin: 12px 0 24px;
+}
+
+.checkout-empty a {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .checkout-container {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 576px) {
+    .checkout-page {
+        padding: 24px 12px;
+    }
+
+    .checkout-section,
+    .checkout-summary {
+        padding: 16px;
+    }
+
+    .checkout-product {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .checkout-product-image {
+        width: 56px;
+        height: 56px;
+    }
+
+    .checkout-product > strong {
+        width: 100%;
+        text-align: right;
+    }
+
+    .checkout-page h1 {
+        font-size: 25px;
+    }
+}

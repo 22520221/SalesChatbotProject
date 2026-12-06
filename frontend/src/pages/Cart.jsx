@@ -143,6 +143,13 @@ function Cart() {
                         <strong>{formatPrice(cartTotal)}</strong>
                     </div>
 
+                    <Link
+                        to="/checkout"
+                        className="checkout-button"
+                    >
+                        Tiến hành đặt hàng
+                    </Link>
+
                     <button
                         className="clear-cart-button"
                         onClick={() => {
