@@ -1,4 +1,3 @@
-
 const orderService = require("../services/orderService");
 
 // Kiểm tra ID hợp lệ
@@ -15,6 +14,63 @@ const parseId = (value) => {
 // Xử lý lỗi Database
 const handleDatabaseError = (res, error) => {
     console.error("Order Controller Error:", error);
+
+        // Xử lý lỗi nghiệp vụ đơn hàng
+    const businessErrors = {
+        ORDER_STOCK_DEDUCTED: {
+            status: 409,
+            message: "Đơn hàng đã trừ tồn kho, không thể thực hiện thao tác này!"
+        },
+
+        INVALID_ORDER_STATUS_TRANSITION: {
+            status: 409,
+            message: "Không thể chuyển sang trạng thái đơn hàng này!"
+        },
+
+        ORDER_CUSTOMER_CHANGE_NOT_ALLOWED: {
+            status: 400,
+            message: "Không được thay đổi khách hàng của đơn hàng!"
+        },
+
+        ORDER_TOTAL_CHANGE_NOT_ALLOWED: {
+            status: 409,
+            message: "Không được thay đổi tổng tiền của đơn hàng!"
+        },
+
+        ORDER_SOURCE_CHANGE_NOT_ALLOWED: {
+            status: 409,
+            message: "Không được thay đổi nguồn đơn hàng!"
+        },
+
+        INVALID_ORDER_ADDRESS: {
+            status: 400,
+            message: "Địa chỉ giao hàng không hợp lệ!"
+        },
+
+        ORDER_ITEMS_NOT_FOUND: {
+            status: 409,
+            message: "Đơn hàng không có sản phẩm để hoàn kho!"
+        },
+
+        STOCK_RESTORE_FAILED: {
+            status: 409,
+            message: "Không thể hoàn lại tồn kho!"
+        },
+
+        ORDER_DELETE_NOT_ALLOWED: {
+            status: 409,
+            message: "Không thể xóa đơn hàng ở trạng thái hiện tại!"
+        }
+    };
+
+    if (Object.hasOwn(businessErrors, error.message)) {
+        const businessError = businessErrors[error.message];
+
+        return res.status(businessError.status).json({
+            success: false,
+            message: businessError.message
+        });
+    }
 
     // Trùng OrderCode hoặc Unique Constraint
     if (error.number === 2627 || error.number === 2601) {
@@ -133,22 +189,67 @@ const validateOrder = (data, isUpdate = false) => {
     const orderStatus = data.OrderStatus || "PENDING";
     const paymentStatus = data.PaymentStatus || "UNPAID";
 
-    if (typeof orderSource !== "string" || !orderSource.trim() || orderSource.length > 20) {
-        errors.push("OrderSource không được để trống và tối đa 20 ký tự!");
+        const allowedOrderSources = [
+        "WEBSITE",
+        "MESSENGER"
+    ];
+
+    const allowedPaymentMethods = [
+        "COD",
+        "BANK_TRANSFER",
+        "SANDBOX"
+    ];
+
+    const allowedOrderStatuses = [
+        "PENDING",
+        "CONFIRMED",
+        "SHIPPING",
+        "COMPLETED",
+        "CANCELLED"
+    ];
+
+    const allowedPaymentStatuses = [
+        "UNPAID",
+        "PAID",
+        "FAILED",
+        "REFUNDED"
+    ];
+
+    if (
+        typeof orderSource !== "string" ||
+        !allowedOrderSources.includes(orderSource.trim())
+    ) {
+        errors.push(
+            "OrderSource chỉ được là WEBSITE hoặc MESSENGER!"
+        );
     }
 
-    if (typeof paymentMethod !== "string" || !paymentMethod.trim() || paymentMethod.length > 30) {
-        errors.push("PaymentMethod không được để trống và tối đa 30 ký tự!");
+    if (
+        typeof paymentMethod !== "string" ||
+        !allowedPaymentMethods.includes(paymentMethod.trim())
+    ) {
+        errors.push(
+            "PaymentMethod chỉ được là COD, BANK_TRANSFER hoặc SANDBOX!"
+        );
     }
 
-    if (typeof orderStatus !== "string" || !orderStatus.trim() || orderStatus.length > 30) {
-        errors.push("OrderStatus không được để trống và tối đa 30 ký tự!");
+    if (
+        typeof orderStatus !== "string" ||
+        !allowedOrderStatuses.includes(orderStatus.trim())
+    ) {
+        errors.push(
+            "OrderStatus chỉ được là PENDING, CONFIRMED, SHIPPING, COMPLETED hoặc CANCELLED!"
+        );
     }
 
-    if (typeof paymentStatus !== "string" || !paymentStatus.trim() || paymentStatus.length > 30) {
-        errors.push("PaymentStatus không được để trống và tối đa 30 ký tự!");
+    if (
+        typeof paymentStatus !== "string" ||
+        !allowedPaymentStatuses.includes(paymentStatus.trim())
+    ) {
+        errors.push(
+            "PaymentStatus chỉ được là UNPAID, PAID, FAILED hoặc REFUNDED!"
+        );
     }
-
     if (
         data.Note !== undefined &&
         data.Note !== null &&
@@ -361,6 +462,12 @@ const updateOrder = async (req, res) => {
         });
 
         const updatedOrder = await orderService.updateOrder(id, orderData);
+                if (!updatedOrder) {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy đơn hàng!"
+            });
+        }
 
         return res.status(200).json({
             success: true,
