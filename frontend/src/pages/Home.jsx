@@ -74,7 +74,7 @@ function Home() {
             <section className="hero">
                 <div className="hero-content">
                     <span className="hero-label">
-                        CHÀO MỪNG ĐẾN VỚI CALM&amp;FOCUS
+                        CHÀO MỪNG ĐẾN VỚI CALM &amp; FOCUS
                     </span>
 
                     <h1>
@@ -94,7 +94,11 @@ function Home() {
                 </div>
 
                 <div className="hero-icon">
-                    <ShoppingBag size={150} strokeWidth={1} />
+                    <img
+                        src="/logo.jpg"
+                        alt="Calm & Focus"
+                        className="hero-logo"
+                    />
                 </div>
             </section>
 

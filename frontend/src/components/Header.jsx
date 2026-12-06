@@ -41,8 +41,12 @@ function Header() {
                 <div className="header-container">
 
                     <Link to="/" className="logo">
-                        <Store size={30} />
-                        <span>Calm&amp;Focus</span>
+                        <img
+                            src="/logo.jpg"
+                            alt="Calm & Focus"
+                            className="logo-img"
+                        />
+                        <span>Calm &amp; Focus</span>
                     </Link>
 
                     <div className="search-box">

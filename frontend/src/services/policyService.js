@@ -1,8 +1,13 @@
 import api from "./api";
 
-// GET: Lay danh sach chinh sach cong khai
-export const getPublicPolicies = async () => {
-    const response = await api.get("/policies/public");
+export const getPolicies = async () => {
+    const response = await api.get("/policies", {
+        params: { isActive: 1 }
+    });
 
-    return response.data;
+    if (!response.data.success) {
+        throw new Error(response.data.message || "Không thể tải danh sách chính sách!");
+    }
+
+    return response.data.data || [];
 };

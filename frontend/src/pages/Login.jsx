@@ -104,7 +104,7 @@ export default function Login() {
                     <h1>Đăng nhập</h1>
 
                     <p>
-                        Chào mừng bạn quay trở lại Calm&amp;Focus.
+                        Chào mừng bạn quay trở lại Calm &amp; Focus.
                     </p>
                 </div>
 

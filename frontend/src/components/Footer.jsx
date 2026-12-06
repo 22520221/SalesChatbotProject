@@ -8,7 +8,12 @@ function Footer() {
             <div className="footer-container">
 
                 <div className="footer-column">
-                    <h3>Calm&amp;Focus</h3>
+                    <img
+                        src="/logo.jpg"
+                        alt="Calm & Focus"
+                        style={{ height: "52px", width: "auto", borderRadius: "8px", marginBottom: "10px", background: "#fff", padding: "4px" }}
+                    />
+                    <h3>Calm &amp; Focus</h3>
                     <p>
                         Cửa hàng trực tuyến chuyên các sản phẩm hỗ trợ tập trung,
                         sắp xếp công việc và đồng hành cùng người có ADHD mỗi ngày.
@@ -34,13 +39,13 @@ function Footer() {
                     <p><Phone size={16} /> 0123 456 789</p>
                     <p><Mail size={16} /> support@calmandfocus.com</p>
                     <p><MapPin size={16} /> Việt Nam</p>
-                    <p>Calm&amp;Focus</p>
+                    <p>Calm &amp; Focus</p>
                 </div>
 
             </div>
 
             <div className="footer-bottom">
-                © 2026 Calm&amp;Focus. All rights reserved.
+                © 2026 Calm &amp; Focus. All rights reserved.
             </div>
         </footer>
     );
