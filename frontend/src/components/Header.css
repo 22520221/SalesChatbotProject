@@ -25,6 +25,13 @@
     white-space: nowrap;
 }
 
+.logo-img {
+    height: 40px;
+    width: auto;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
 .search-box {
     flex: 1;
     max-width: 550px;

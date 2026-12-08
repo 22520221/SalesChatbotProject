@@ -41,8 +41,12 @@ function Header() {
                 <div className="header-container">
 
                     <Link to="/" className="logo">
-                        <Store size={30} />
-                        <span>SalesChatbot</span>
+                        <img
+                            src="/logo.jpg"
+                            alt="Calm & Focus"
+                            className="logo-img"
+                        />
+                        <span>Calm &amp; Focus</span>
                     </Link>
 
                     <div className="search-box">
@@ -131,6 +135,7 @@ function Header() {
                 <div className="navbar-container">
                     <Link to="/">Trang chủ</Link>
                     <Link to="/products">Sản phẩm</Link>
+                    <Link to="/orders">Theo dõi đơn hàng</Link>
                     <Link to="/policies">Chính sách</Link>
                 </div>
             </nav>

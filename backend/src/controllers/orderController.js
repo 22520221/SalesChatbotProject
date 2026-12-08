@@ -509,10 +509,71 @@ const deleteOrder = async (req, res) => {
     }
 };
 
+// GET /api/orders/my - Danh sách đơn hàng của khách hàng đang đăng nhập
+const getMyOrders = async (req, res) => {
+    try {
+        const customerId = req.customer.customerId;
+        const orders = await orderService.getOrdersByCustomer(customerId);
+
+        return res.status(200).json({
+            success: true,
+            message: "Lấy danh sách đơn hàng thành công!",
+            data: orders
+        });
+    } catch (error) {
+        return handleDatabaseError(res, error);
+    }
+};
+
+// POST /api/orders/track - Tra cứu đơn hàng công khai bằng mã đơn + SĐT
+const trackOrder = async (req, res) => {
+    try {
+        const { orderCode, phone } = req.body || {};
+
+        if (!orderCode || typeof orderCode !== "string" || !orderCode.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Vui lòng nhập mã đơn hàng!"
+            });
+        }
+
+        if (!phone || typeof phone !== "string" || phone.replace(/\D/g, "").length < 4) {
+            return res.status(400).json({
+                success: false,
+                message: "Vui lòng nhập số điện thoại hoặc 4 số cuối SĐT nhận hàng!"
+            });
+        }
+
+        const order = await orderService.trackOrder(orderCode, phone);
+
+        return res.status(200).json({
+            success: true,
+            message: "Tra cứu đơn hàng thành công!",
+            data: order
+        });
+    } catch (error) {
+        if (error.message === "ORDER_NOT_FOUND") {
+            return res.status(404).json({
+                success: false,
+                message: "Không tìm thấy đơn hàng với mã này!"
+            });
+        }
+        if (error.message === "PHONE_MISMATCH") {
+            return res.status(403).json({
+                success: false,
+                message: "Số điện thoại không khớp với thông tin đơn hàng!"
+            });
+        }
+        return handleDatabaseError(res, error);
+    }
+};
+
 module.exports = {
     getAllOrders,
     getOrderById,
     getOrderByCode,
+    getMyOrders,
+    trackOrder,
     createOrder,
     updateOrder,
     deleteOrder

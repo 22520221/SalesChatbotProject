@@ -100,7 +100,7 @@ export default function Register() {
                 <div className="auth-header">
                     <h1>Đăng ký tài khoản</h1>
                     <p>
-                        Tạo tài khoản để mua sắm tại SalesChatbot.
+                        Tạo tài khoản để mua sắm tại Calm &amp; Focus.
                     </p>
                 </div>
 

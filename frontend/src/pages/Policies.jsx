@@ -1,217 +1,89 @@
-
 import { useEffect, useState } from "react";
-
-import {
-    ShieldCheck,
-    Truck,
-    CreditCard,
-    RefreshCw,
-    FileText,
-    CalendarDays,
-    AlertCircle
-} from "lucide-react";
-
-import { getPublicPolicies } from "../services/policyService";
-
+import { ShieldCheck, Truck, RefreshCw, CreditCard } from "lucide-react";
+import { getPolicies } from "../services/policyService";
 import "./Policies.css";
 
-const policyTypes = {
-    SHIPPING: {
-        label: "Vận chuyển",
-        icon: Truck
+const DEFAULT_POLICIES = [
+    {
+        PolicyID: "default-shipping",
+        PolicyType: "SHIPPING",
+        Title: "Chính sách giao hàng",
+        Content:
+            "Calm & Focus giao hàng toàn quốc trong vòng 2 - 4 ngày làm việc. Phí vận chuyển đồng giá 25.000đ, miễn phí giao hàng cho đơn từ 300.000đ trở lên."
     },
-    PAYMENT: {
-        label: "Thanh toán",
-        icon: CreditCard
+    {
+        PolicyID: "default-return",
+        PolicyType: "RETURN",
+        Title: "Chính sách đổi trả",
+        Content:
+            "Hỗ trợ đổi trả miễn phí trong vòng 7 ngày kể từ khi nhận hàng nếu sản phẩm bị lỗi in ấn, thiếu số lượng hoặc hư hỏng trong quá trình vận chuyển (vui lòng quay video mở hộp)."
     },
-    RETURN: {
-        label: "Đổi trả",
-        icon: RefreshCw
+    {
+        PolicyID: "default-payment",
+        PolicyType: "PAYMENT",
+        Title: "Chính sách thanh toán",
+        Content:
+            "Khách hàng có thể lựa chọn thanh toán tiền mặt khi nhận hàng (COD) hoặc chuyển khoản ngân hàng."
     },
-    WARRANTY: {
-        label: "Bảo hành",
-        icon: ShieldCheck
+    {
+        PolicyID: "default-support",
+        PolicyType: "WARRANTY",
+        Title: "Chính sách hỗ trợ khách hàng",
+        Content:
+            "Khách hàng được kiểm tra ngoại quan sản phẩm trước khi thanh toán. Đội ngũ Calm & Focus và trợ lý AI luôn sẵn sàng hỗ trợ bạn mỗi ngày."
     }
+];
+
+const getPolicyIcon = (policyType = "") => {
+    const type = policyType.toUpperCase();
+    if (type.includes("SHIP")) return Truck;
+    if (type.includes("RETURN")) return RefreshCw;
+    if (type.includes("PAY")) return CreditCard;
+    return ShieldCheck;
 };
 
 function Policies() {
     const [policies, setPolicies] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
-        let active = true;
-
-        const fetchPolicies = async () => {
-            try {
-                setLoading(true);
-                setError("");
-
-                const response = await getPublicPolicies();
-
-                if (!active) return;
-
-                if (response.success &&
-                    Array.isArray(response.data)) {
-                    setPolicies(response.data);
-                } else {
-                    setError(
-                        response.message ||
-                        "Không thể tải danh sách chính sách!"
-                    );
-                }
-
-            } catch (error) {
-                if (!active) return;
-
-                console.error("Fetch policies error:", error);
-
-                setError(
-                    error.response?.data?.message ||
-                    "Không thể kết nối đến máy chủ!"
-                );
-
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        fetchPolicies();
-
-        return () => {
-            active = false;
-        };
-
-    }, [retryCount]);
-
-    const formatDate = (date) => {
-        if (!date) return "Chưa cập nhật";
-
-        const parsedDate = new Date(date);
-
-        if (Number.isNaN(parsedDate.getTime())) {
-            return "Chưa cập nhật";
-        }
-
-        return parsedDate.toLocaleDateString("vi-VN");
-    };
+        getPolicies()
+            .then((data) => {
+                setPolicies(data.length > 0 ? data : DEFAULT_POLICIES);
+            })
+            .catch(() => {
+                setPolicies(DEFAULT_POLICIES);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
+    }, []);
 
     return (
         <main className="policies-page">
-
-            {/* Page heading */}
-            <section className="policies-hero">
-                <div className="policies-hero-icon">
-                    <ShieldCheck size={36} />
-                </div>
-
-                <h1>Chính sách cửa hàng</h1>
-
-                <p>
-                    Thông tin về các chính sách mua sắm
-                    tại SalesChatbot
-                </p>
-            </section>
-
-            <div className="policies-container">
-
-                {/* Loading state */}
-                {loading ? (
-                    <div className="policies-status">
-                        <p>Đang tải chính sách cửa hàng...</p>
-                    </div>
-
-                ) : error ? (
-
-                    /* Error state */
-                    <div className="policies-status policies-error">
-                        <AlertCircle size={32} />
-
-                        <p>{error}</p>
-
-                        <button
-                            type="button"
-                            className="policies-retry-button"
-                            onClick={() =>
-                                setRetryCount((count) => count + 1)
-                            }
-                        >
-                            Thử lại
-                        </button>
-                    </div>
-
-                ) : policies.length === 0 ? (
-
-                    /* Empty state */
-                    <div className="policies-status">
-                        <FileText size={40} />
-
-                        <h3>Chưa có chính sách</h3>
-
-                        <p>
-                            Chính sách cửa hàng sẽ được
-                            cập nhật trong thời gian tới.
-                        </p>
-                    </div>
-
-                ) : (
-
-                    /* Policies list */
-                    <div className="policies-list">
-
-                        {policies.map((policy) => {
-                            const typeInfo =
-                                policyTypes[policy.PolicyType];
-
-                            const PolicyIcon =
-                                typeInfo?.icon || FileText;
-
-                            return (
-                                <article
-                                    className="policy-card"
-                                    key={policy.PolicyID}
-                                >
-                                    <div className="policy-card-header">
-
-                                        <div className="policy-card-icon">
-                                            <PolicyIcon size={26} />
-                                        </div>
-
-                                        <div className="policy-card-heading">
-                                            <h2>{policy.Title}</h2>
-
-                                            <span className="policy-type">
-                                                {typeInfo?.label ||
-                                                    policy.PolicyType}
-                                            </span>
-                                        </div>
-
-                                    </div>
-
-                                    <div className="policy-card-content">
-                                        {policy.Content}
-                                    </div>
-
-                                    <div className="policy-card-footer">
-                                        <CalendarDays size={16} />
-
-                                        <span>
-                                            Cập nhật:{" "}
-                                            {formatDate(policy.UpdatedAt)}
-                                        </span>
-                                    </div>
-
-                                </article>
-                            );
-                        })}
-
-                    </div>
-                )}
-
+            <div className="policies-heading">
+                <h1>Chính sách bán hàng Calm &amp; Focus</h1>
+                <p>Thông tin giao hàng, đổi trả và thanh toán dành cho khách hàng</p>
             </div>
+
+            {loading ? (
+                <div className="policies-loading">Đang tải chính sách...</div>
+            ) : (
+                <section className="policies-grid">
+                    {policies.map((policy) => {
+                        const Icon = getPolicyIcon(policy.PolicyType);
+                        return (
+                            <article className="policy-card" key={policy.PolicyID}>
+                                <div className="policy-icon">
+                                    <Icon size={24} />
+                                </div>
+                                <h2>{policy.Title}</h2>
+                                <p>{policy.Content}</p>
+                            </article>
+                        );
+                    })}
+                </section>
+            )}
         </main>
     );
 }
